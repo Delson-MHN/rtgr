@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniBot AI - Chatbot Multi-LLM Unifié</title>
+    <meta name="description" content="Interface de chatbot unifiée connectée à Claude, Gemini et Groq. Discutez avec les meilleurs modèles d'IA en un seul endroit.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- ─── ÉCRAN D'ACCUEIL / LANDING (COMMENCER) ────────────────────────── -->
+    <div id="landing-screen" class="landing-container">
+        <div class="landing-bg-glow"></div>
+        <div class="landing-content">
+            <div class="logo-animation">
+                <div class="bot-sphere">
+                    <svg width="64" height="64" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="landingBotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6366f1" />
+                                <stop offset="50%" stop-color="#8b5cf6" />
+                                <stop offset="100%" stop-color="#ec4899" />
+                            </linearGradient>
+                            <linearGradient id="faceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" />
+                                <stop offset="100%" stop-color="#f3f4f6" />
+                            </linearGradient>
+                            <filter id="glowEffect" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <circle cx="28" cy="28" r="26" fill="url(#landingBotGrad)" filter="url(#glowEffect)" />
+                        <rect x="16" y="20" width="24" height="20" rx="8" fill="url(#faceGrad)" />
+                        <circle cx="22" cy="28" r="3" fill="#111827" />
+                        <circle cx="34" cy="28" r="3" fill="#111827" />
+                        <circle cx="22" cy="27" r="1" fill="#ffffff" opacity="0.6" />
+                        <circle cx="34" cy="27" r="1" fill="#ffffff" opacity="0.6" />
+                        <path d="M24 34 Q28 37 32 34" stroke="#ec4899" stroke-width="2" stroke-linecap="round" fill="none" />
+                        <circle cx="28" cy="8" r="3" fill="#10b981">
+                            <animate attributeName="opacity" values="0.9;0.4;0.9" dur="1.5s" repeatCount="indefinite" />
+                        </circle>
+                    </svg>
+                </div>
+            </div>
+            <h1>Bienvenue sur <span class="gradient-text">OmniBot AI</span></h1>
+            <p class="subtitle">L'interface unifiée propulsée par Claude, Gemini et Groq. Discutez avec les meilleurs modèles d'intelligence artificielle en un seul endroit.</p>
+            
+            <button id="btn-commencer" class="btn btn-primary btn-large glow-btn">
+                <span>Commencer l'expérience</span>
+                <i data-lucide="arrow-right"></i>
+            </button>
+        </div>
+        <div class="footer-credit">Développé avec soin • Intégration Robuste</div>
+    </div>
+
+    <!-- ─── APPLICATION PRINCIPALE (CHAT INTERFACE) ──────────────────────── -->
+    <div id="app-screen" class="app-container hidden">
+        
+        <!-- Sidebar (Barre latérale) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="app-logo">
+                    <div class="mini-bot-icon"></div>
+                    <span class="app-title">OmniBot AI</span>
+                </div>
+                <button id="btn-close-sidebar" class="mobile-only-btn" aria-label="Fermer le menu">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+            </div>
+
+            <button id="btn-new-chat" class="btn btn-secondary btn-new-chat-btn">
+                <i data-lucide="plus"></i>
+                <span>Nouveau Chat</span>
+            </button>
+
+            <!-- Historique des conversations -->
+            <div class="history-section">
+                <h3 class="section-title">Conversations Récentes</h3>
+                <div id="chats-history-list" class="history-list">
+                    <!-- Généré dynamiquement en JS -->
+                    <div class="empty-history-text">Aucun chat historique</div>
+                </div>
+            </div>
+
+            <!-- Widget Memoire IA -->
+            <div class="memory-widget" id="memory-widget">
+                <div class="memory-widget-header">
+                    <i data-lucide="brain" class="icon-inline"></i>
+                    <span>Memoire IA</span>
+                </div>
+                <div class="memory-stats">
+                    <div class="memory-stat-row">
+                        <span class="stat-label">Conversations</span>
+                        <span class="stat-value" id="stat-conversations">0</span>
+                    </div>
+                    <div class="memory-stat-row">
+                        <span class="stat-label">Messages</span>
+                        <span class="stat-value" id="stat-messages">0</span>
+                    </div>
+                    <div class="memory-stat-row">
+                        <span class="stat-label">Taille DB</span>
+                        <span class="stat-value" id="stat-db-size">0 B</span>
+                    </div>
+                </div>
+                <div class="memory-status-indicator">
+                    <span class="memory-pulse"></span>
+                    <span class="memory-status-text" id="memory-status-text">Active</span>
+                </div>
+            </div>
+
+            <!-- Configuration des clés API / Paramètres -->
+            <div class="sidebar-footer">
+                <button id="btn-open-settings" class="btn btn-ghost btn-settings">
+                    <i data-lucide="settings"></i>
+                    <span>Configuration API</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-main">
+            <!-- Header du Chat -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <button id="btn-toggle-sidebar" class="sidebar-toggle-btn" aria-label="Menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="chat-info">
+                        <h2 id="current-chat-title">Nouvelle conversation</h2>
+                        <div class="provider-status-badge">
+                            <span id="active-provider-label">Gemini</span>
+                            <span class="status-dot green"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- Sélecteur de Thème -->
+                    <div class="theme-selector-container">
+                        <label for="theme-select"><i data-lucide="palette" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:2px"></i> Thème :</label>
+                        <select id="theme-select" class="theme-select-dropdown">
+                            <option value="dark" selected>Sombre</option>
+                            <option value="light">Clair</option>
+                            <option value="cyberpunk">Cyberpunk</option>
+                            <option value="forest">Forêt</option>
+                            <option value="sunset">Sunset</option>
+                        </select>
+                    </div>
+
+                    <!-- Sélecteur de Modèle / Provider -->
+                    <div class="provider-selector-container">
+                        <label for="provider-select">Modèle :</label>
+                        <div class="custom-select-wrapper">
+                            <select id="provider-select" class="provider-select-dropdown">
+                                <option value="claude">Claude (Anthropic)</option>
+                                <option value="gemini" selected>Gemini (Google)</option>
+                                <option value="groq">Groq (Llama-3)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Bouton Connexion -->
+                    <button id="btn-login-header" class="btn btn-outline btn-login">
+                        <i data-lucide="user"></i>
+                        <span id="login-text">Connexion</span>
+                    </button>
+
+                    <!-- Profil utilisateur connecté (Caché par défaut) -->
+                    <div id="user-profile-widget" class="user-profile-widget hidden">
+                        <div class="user-avatar-placeholder">
+                            <i data-lucide="user-circle"></i>
+                        </div>
+                        <div class="user-details">
+                            <span class="user-name" id="user-display-name">Utilisateur</span>
+                            <span class="user-role">Connecté</span>
+                        </div>
+                        <button id="btn-logout" class="logout-mini-btn" title="Se déconnecter">
+                            <i data-lucide="log-out"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Zone de Discussion (Messages) -->
+            <div id="messages-container" class="messages-area">
+                <!-- Les messages seront injectés dynamiquement par JS -->
+            </div>
+
+            <!-- Indicateur de saisie IA (En cours...) -->
+            <div id="typing-indicator" class="typing-indicator-wrapper hidden">
+                <div class="avatar-container">
+                    <div class="bot-avatar-icon"></div>
+                </div>
+                <div class="typing-bubble">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+
+            <!-- Pied de page / Zone de saisie -->
+            <footer class="chat-footer">
+                <!-- System Prompt Expandable -->
+                <div class="system-prompt-container">
+                    <button id="btn-toggle-system" class="system-prompt-toggle">
+                        <i data-lucide="sliders"></i>
+                        <span>Instruction système (Optionnelle)</span>
+                        <i data-lucide="chevron-down" class="chevron-icon"></i>
+                    </button>
+                    <div id="system-prompt-content" class="system-prompt-content collapsed">
+                        <textarea id="system-prompt-input" placeholder="Ex: Tu es un expert en programmation Python concis..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Barre d'options -->
+                <div class="input-options-bar">
+                    <label class="toggle-switch" id="web-search-toggle" title="Activer la recherche web">
+                        <input type="checkbox" id="web-search-checkbox">
+                        <span class="toggle-slider"></span>
+                        <i data-lucide="globe" class="toggle-icon"></i>
+                        <span class="toggle-label">Recherche Web</span>
+                    </label>
+                    <div class="context-badges" id="context-badges">
+                        <!-- Badges dynamiques: memoire, web -->
+                    </div>
+                </div>
+
+                <!-- Zone de prévisualisation des fichiers joints -->
+                <div id="file-preview-area" class="file-preview-container hidden"></div>
+
+                <!-- Input principal -->
+                <div class="input-container">
+                    <input type="file" id="file-upload-input" class="hidden" accept="image/*, application/pdf, .docx, application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                    <button id="btn-upload-file" class="btn-file-upload" title="Ajouter un fichier (Image, PDF, DOCX)">
+                        <i data-lucide="paperclip"></i>
+                    </button>
+                    <textarea id="chat-input" placeholder="Ecrivez un message..." rows="1"></textarea>
+                    <button id="btn-send-message" class="btn btn-send" aria-label="Envoyer">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ─── MODALE DE CONNEXION AVEC TABS ─────────────────────────────── -->
+    <div id="login-modal" class="modal-overlay hidden">
+        <div class="modal-container glassmorphism animate-fade-in" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3>Se connecter à OmniBot</h3>
+                <button class="btn-close-modal" aria-label="Fermer"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- Onglets d'authentification -->
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="email">Email / Supabase</div>
+                    <div class="auth-tab" data-tab="otp">Téléphone / OTP (NestJS)</div>
+                </div>
+
+                <!-- Contenu Onglet Email (Supabase) -->
+                <div id="tab-content-email" class="auth-tab-content active">
+                    <form id="supabase-login-form" onsubmit="event.preventDefault();">
+                        <div class="form-group">
+                            <label for="login-email">Adresse E-mail</label>
+                            <input type="email" id="login-email" required placeholder="nom@exemple.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Mot de passe</label>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+                        <div style="display:flex; gap:10px; margin-top:15px;">
+                            <button type="submit" id="btn-supabase-signin" class="btn btn-primary" style="flex:1">Se connecter</button>
+                            <button type="button" id="btn-supabase-signup" class="btn btn-outline" style="flex:1">S'inscrire</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Contenu Onglet OTP (NestJS) -->
+                <div id="tab-content-otp" class="auth-tab-content">
+                    <div class="auth-otp-form">
+                        <!-- Étape 1 : Saisie téléphone -->
+                        <div id="otp-step-phone">
+                            <div class="form-group">
+                                <label for="otp-phone">Numéro de téléphone</label>
+                                <input type="tel" id="otp-phone" placeholder="+22890123456" required>
+                                <small style="color:var(--text-muted); font-size:10px; display:block; margin-top:4px;">Exemples: +22890... (Togocom), +22870... (Moov)</small>
+                            </div>
+                            <button type="button" id="btn-otp-request" class="btn btn-primary btn-block" style="margin-top:10px;">Demander le code OTP</button>
+                        </div>
+                        <!-- Étape 2 : Saisie OTP (caché au début) -->
+                        <div id="otp-step-code" class="hidden">
+                            <div class="form-group">
+                                <label for="otp-code">Entrez le code OTP reçu</label>
+                                <div class="otp-input-group">
+                                    <input type="text" id="otp-code" placeholder="123456" maxlength="6" required>
+                                </div>
+                                <small id="otp-timer-label" style="color:var(--text-muted); font-size:11px; display:block; margin-top:4px;">Expire dans 10:00</small>
+                            </div>
+                            <button type="button" id="btn-otp-verify" class="btn btn-primary btn-block" style="margin-top:10px;">Vérifier et se connecter</button>
+                            <button type="button" id="btn-otp-back" class="btn btn-ghost btn-block" style="margin-top:5px; font-size:12px;">Retour</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-divider"><span>Ou continuer avec</span></div>
+                <div class="social-login-grid">
+                    <button class="btn btn-outline social-btn" id="btn-google-login" type="button"><i data-lucide="chrome"></i> Google (Firebase)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── PANNEAU DE CONFIGURATION API (DRAWER) ────────────────────────── -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-container settings-container glassmorphism animate-fade-in">
+            <div class="modal-header">
+                <h3>Configuration des clés API</h3>
+                <button class="btn-close-settings" aria-label="Fermer"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="settings-desc">Entrez vos clés API ci-dessous. Elles seront enregistrées directement sur le serveur (fichier <code>.env</code>) et seront immédiatement actives — aucun redémarrage nécessaire.</p>
+                
+                <div class="key-field">
+                    <div class="key-field-header">
+                        <label for="api-key-claude"><i data-lucide="key" class="icon-inline"></i> Clé Anthropic Claude</label>
+                        <span id="status-env-claude" class="env-status-label">Vérification...</span>
+                    </div>
+                    <input type="password" id="api-key-claude" placeholder="sk-ant-...">
+                </div>
+
+                <div class="key-field">
+                    <div class="key-field-header">
+                        <label for="api-key-gemini"><i data-lucide="key" class="icon-inline"></i> Clé Google Gemini</label>
+                        <span id="status-env-gemini" class="env-status-label">Vérification...</span>
+                    </div>
+                    <input type="password" id="api-key-gemini" placeholder="AIzaSy...">
+                </div>
+
+                <div class="key-field">
+                    <div class="key-field-header">
+                        <label for="api-key-groq"><i data-lucide="key" class="icon-inline"></i> Clé Groq</label>
+                        <span id="status-env-groq" class="env-status-label">Vérification...</span>
+                    </div>
+                    <input type="password" id="api-key-groq" placeholder="gsk_...">
+                </div>
+
+                <div id="save-keys-feedback" class="save-feedback hidden"></div>
+
+                <!-- Section configuration Firebase/Supabase -->
+                <div class="auth-settings-section">
+                    <h4 class="auth-settings-title"><i data-lucide="shield-check" class="icon-inline"></i> Identifiants Authentification</h4>
+                    <p class="settings-desc" style="font-size:11px; margin-bottom:10px;">Configurez Firebase et Supabase pour activer la vraie authentification. Si ces champs sont vides, une simulation locale sera utilisée.</p>
+                    
+                    <div class="key-field">
+                        <label for="config-firebase-apikey">Firebase API Key</label>
+                        <input type="password" id="config-firebase-apikey" placeholder="AIzaSy...">
+                    </div>
+                    <div class="key-field">
+                        <label for="config-firebase-authdomain">Firebase Auth Domain</label>
+                        <input type="text" id="config-firebase-authdomain" placeholder="project-id.firebaseapp.com">
+                    </div>
+                    <div class="key-field">
+                        <label for="config-supabase-url">Supabase URL</label>
+                        <input type="text" id="config-supabase-url" placeholder="https://xyz.supabase.co">
+                    </div>
+                    <div class="key-field">
+                        <label for="config-supabase-key">Supabase Anon Key</label>
+                        <input type="password" id="config-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button id="btn-save-keys" class="btn btn-primary">Enregistrer les clés</button>
+                    <button id="btn-clear-keys" class="btn btn-outline">Réinitialiser</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SDKs Firebase et Supabase (CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Scripts -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
