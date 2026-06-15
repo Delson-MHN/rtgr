@@ -9,7 +9,10 @@ import os
 import re
 from datetime import datetime
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'omnibot_memory.db')
+if os.environ.get('VERCEL'):
+    DB_PATH = '/tmp/omnibot_memory.db'
+else:
+    DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'omnibot_memory.db')
 
 
 def get_connection():
