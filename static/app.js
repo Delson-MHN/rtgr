@@ -15,10 +15,10 @@ let state = {
         groq: false
     },
     authConfig: {
-        firebaseApiKey: '',
-        firebaseAuthDomain: '',
-        supabaseUrl: '',
-        supabaseKey: ''
+        firebaseApiKey: 'AIzaSyCSJyzkA1a0k66AsdUK0PRVef7mLVJSKTg',
+        firebaseAuthDomain: 'uiiu-a1aca.firebaseapp.com',
+        supabaseUrl: 'https://ytcxmuoxwecrbuxwpnzi.supabase.co',
+        supabaseKey: 'sb_publishable_GmtSFFle9Uk-g06ojqf6YA_ZEpJUaP8'
     },
     attachedFile: null, // format: { name, type, data: "base64" }
     theme: 'dark',
@@ -115,14 +115,14 @@ function initRealAuthSDKs() {
 }
 
 function loadAuthConfig() {
-    const saved = localStorage.getItem('omnibot_auth_config');
-    if (saved) {
-        try {
-            state.authConfig = JSON.parse(saved);
-        } catch (e) {
-            console.error("[Config] Erreur lecture config auth stockée :", e);
-        }
-    }
+    // Les configurations Firebase et Supabase sont pré-remplies dans le code.
+    state.authConfig = {
+        firebaseApiKey: 'AIzaSyCSJyzkA1a0k66AsdUK0PRVef7mLVJSKTg',
+        firebaseAuthDomain: 'uiiu-a1aca.firebaseapp.com',
+        supabaseUrl: 'https://ytcxmuoxwecrbuxwpnzi.supabase.co',
+        supabaseKey: 'sb_publishable_GmtSFFle9Uk-g06ojqf6YA_ZEpJUaP8'
+    };
+    saveAuthConfig();
 }
 
 function saveAuthConfig() {
@@ -195,6 +195,13 @@ function setupEventListeners() {
             applyTheme(e.target.value);
         });
     }
+
+    // Clics sur les boutons de thème en colonne
+    document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            applyTheme(btn.getAttribute('data-theme'));
+        });
+    });
 
     // Gestion du clic trombone pour ajout de fichier
     const fileUploadBtn = document.getElementById('btn-upload-file');
@@ -334,7 +341,12 @@ function setupEventListeners() {
 
     document.getElementById('btn-clear-keys').addEventListener('click', () => {
         state.apiKeys = { claude: '', gemini: '', groq: '' };
-        state.authConfig = { firebaseApiKey: '', firebaseAuthDomain: '', supabaseUrl: '', supabaseKey: '' };
+        state.authConfig = {
+            firebaseApiKey: 'AIzaSyCSJyzkA1a0k66AsdUK0PRVef7mLVJSKTg',
+            firebaseAuthDomain: 'uiiu-a1aca.firebaseapp.com',
+            supabaseUrl: 'https://ytcxmuoxwecrbuxwpnzi.supabase.co',
+            supabaseKey: 'sb_publishable_GmtSFFle9Uk-g06ojqf6YA_ZEpJUaP8'
+        };
         fillSettingsInputs();
         updateProviderUI();
         showSaveFeedback('Champs réinitialisés.', 'info');
@@ -382,6 +394,19 @@ function applyTheme(themeName) {
     localStorage.setItem('omnibot_theme', themeName);
     const themeSelect = document.getElementById('theme-select');
     if (themeSelect) themeSelect.value = themeName;
+
+    // Mettre à jour l'état visuel des boutons de thème
+    document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        if (btn.getAttribute('data-theme') === themeName) {
+            btn.classList.add('active');
+            btn.style.borderColor = 'var(--color-primary)';
+            btn.style.background = 'rgba(99, 102, 241, 0.1)';
+        } else {
+            btn.classList.remove('active');
+            btn.style.borderColor = 'var(--border-glass)';
+            btn.style.background = 'transparent';
+        }
+    });
 }
 
 // ─── CHAT LOGIC ────────────────────────────────────────────────────────

@@ -3,7 +3,6 @@ anthropic
 google-generativeai
 groq
 python-dotenv
-duckduckgo-search
 beautifulsoup4
 requests
 pypdf

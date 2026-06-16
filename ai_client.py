@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# ─── Claude (Anthropic) ───────────────────────────────────────────────────────
+# ─── Claude (Anthropic / OpenRouter) ───────────────────────────────────────────
 
 def ask_claude(
     prompt: str,
@@ -31,9 +31,62 @@ def ask_claude(
     if not key:
         raise ValueError("Clé API Anthropic (ANTHROPIC_API_KEY) manquante.")
 
+    key_stripped = key.strip()
+    if key_stripped.startswith("sk-or-v1-"):
+        # Support pour OpenRouter
+        headers = {
+            "Authorization": f"Bearer {key_stripped}",
+            "Content-Type": "application/json"
+        }
+        
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+            
+        if image_data and image_type:
+            messages.append({
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:{image_type};base64,{image_data}"
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "text": prompt
+                    }
+                ]
+            })
+        else:
+            messages.append({"role": "user", "content": prompt})
+
+        model = os.getenv("ANTHROPIC_MODEL", "anthropic/claude-sonnet-4")
+        # S'assurer que le modèle est au bon format pour OpenRouter
+        if not model.startswith("anthropic/") and "/" not in model:
+            if "claude-3-5-sonnet" in model or "claude-sonnet" in model:
+                model = "anthropic/claude-sonnet-4"
+            elif "claude-3-opus" in model or "claude-opus" in model:
+                model = "anthropic/claude-opus-latest"
+            else:
+                model = "anthropic/claude-sonnet-4"
+        elif model == "anthropic/claude-3.5-sonnet":
+            model = "anthropic/claude-sonnet-4"
+
+        data = {
+            "model": model,
+            "messages": messages,
+            "max_tokens": max_tokens
+        }
+        resp = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=data)
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"]
+
+    # Comportement Anthropic standard
     model = os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022")
     headers = {
-        "x-api-key": key,
+        "x-api-key": key_stripped,
         "anthropic-version": "2023-06-01",
         "content-type": "application/json"
     }
